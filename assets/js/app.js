@@ -17,15 +17,23 @@ const updateProductBtn = document.getElementById('updateProductBtn');
 
 let productArr = [];
 
-if (localStorage.getItem('productArr')) {
-    productArr = JSON.parse(localStorage.getItem('productArr'));
+let getData = localStorage.getItem('productArr');
+
+if (getData !== null) {
+    let parsedData = JSON.parse(getData);
+
+    if (Array.isArray(parsedData)) {
+        productArr = parsedData;
+    } else {
+        productArr = [];
+    }
 }
 
 
 // Save Data
 
 function saveData() {
-    localStorage.setItem('productArr', JSON.stringify('productArr'));
+    localStorage.setItem('productArr', JSON.stringify(productArr));
 }
 
 
@@ -34,6 +42,11 @@ function saveData() {
 function createList(arr) {
 
     let result = '';
+
+    if (!Array.isArray(arr)) {
+        console.error('Product data must be an Array');
+        return;
+    }
 
     arr.forEach((ele, i) => {
 
@@ -83,11 +96,7 @@ function onProductAdd(eve) {
         productUUID: crypto.randomUUID()
     };
 
-    console.log(productObj);
-
     productArr.push(productObj);
-
-    console.log(productArr);
 
     saveData();
 
@@ -131,7 +140,9 @@ function onEdit(ele) {
 
 // Update Functionality
 
-function onProductUpdate() {
+function onProductUpdate(eve) {
+
+    eve.preventDefault();
 
     let UPDATE_ID = productNameControl.getAttribute('data-edit-id');
 
